@@ -61,7 +61,7 @@ dev = [
   "ruff",
   "types-beautifulsoup4",
   "types-requests",
-  "keepachangelog-manager-fork>=6.1.1,<7",
+  "keepachangelog-manager-fork[all]>=6.5.0",
 ]
 
 [tool.uv]
