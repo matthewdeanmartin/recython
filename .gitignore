@@ -163,3 +163,9 @@ cython_debug/
 
 .build_history/
 /tmp/
+
+# Evidence from recython runs
+.recython/
+
+# Copied from CHANGELOG.md when the docs are built
+docs/changelog.md

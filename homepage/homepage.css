@@ -246,12 +246,13 @@ figure b {
 }
 figure p {
   font-size: 0.9rem;
+  margin-bottom: 0;
 }
-#plan {
+#try {
   border-block: 1px solid;
   padding: 2.2rem 0;
 }
-#plan p {
+#try p {
   max-width: 78ch;
 }
 fieldset {

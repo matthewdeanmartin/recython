@@ -1,0 +1,26 @@
+site_name: recython
+site_description: An LLM proposes Cython; ordinary code compiles, checks and times it before believing a word.
+site_url: https://recython.readthedocs.io/en/latest/
+repo_url: https://github.com/matthewdeanmartin/recython
+repo_name: matthewdeanmartin/recython
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.superfences
+
+exclude_docs: requirements.txt
+
+nav:
+  - Home: index.md
+  - Getting started: quickstart.md
+  - Writing a workload: workloads.md
+  - How it works: how-it-works.md
+  - What we learned: lessons.md
+  - Releasing: releasing.md
+  - Changelog: changelog.md

@@ -1,61 +1,31 @@
-# Agent Workflow Notes
+# Agent notes for recython
 
-## Use `uv run`
-Always run project tools through `uv run` or the `make` targets that wrap `uv run`.
+Recython is a loop: a model proposes a Cython rewrite of one module, and ordinary code
+judges it. `docs/how-it-works.md` is the tour; `recython/loop.py` is where to start reading.
 
-Why this matters:
+## Commands
 
-- It uses the project's locked environment instead of whatever happens to be on system Python.
-- It keeps global Python packages clean.
-- It makes local runs, CI, and agent runs behave the same way.
+- `make check-llm`: terse lint and the tests that need no compiler. Seconds. Use it while editing.
+- `make check`: everything, including tests that compile C. About two minutes. Run before handing off.
+- `make format`: fix and format.
+- `make docs`: strict documentation build.
 
-Examples:
+Run tools through `uv run` or `make`, never the system Python.
 
-- `uv run pytest -q`
-- `uv run ruff check recython tests`
-- `make check-llm`
+## Rules of the design
 
-## Human targets vs `*-llm` targets
-The `Makefile` has two families of jobs.
+- The model never grades its own work. Don't let it write workloads, and don't skip a gate because the reply claims something.
+- `recython/worker.py` and `recython/builder.py` run as isolated scripts in subprocesses. They must not import from `recython`, and nothing else may import a candidate.
+- Compare speed with the control (the unmodified module compiled), not only with plain Python.
+- Runtime dependencies are Cython and setuptools. Think hard before adding another.
+- `examples/optimized/` is model output, kept as judged. Don't tidy it.
 
-Human-oriented jobs:
+## Spending
 
-- `make format`
-- `make lint`
-- `make test`
-- `make check`
+`recython optimize` costs real money. Don't run it unless the owner asked for a live run.
+The tests use a scripted bot and never touch the network.
 
-These are the fuller commands for deliberate development passes. They may run more checks and may rewrite files when that is the target's purpose.
+## Releases
 
-LLM-oriented jobs:
-
-- `make lint-llm`
-- `make test-llm`
-- `make check-llm`
-
-These are designed for tight repair loops:
-
-- They are terse by default.
-- They do not reformat or auto-fix files.
-- They are intended to minimize noisy output and token usage.
-
-## Recommended loop
-For fast agent or pair-programming passes:
-
-1. `make check-llm`
-2. Fix the reported issues.
-3. Re-run `make check-llm`
-
-Before a broader handoff or release-quality pass:
-
-1. `make format`
-2. `make check`
-
-## Dependency setup
-If the environment is missing dependencies or the lock file changed, run:
-
-- `make sync`
-
-If dependencies changed intentionally and the lock file needs to be refreshed, run:
-
-- `make lock`
+Add entries with `uv run kaclm add`. Workflows own version bumps; see `docs/releasing.md`.
+After changing any `uses:` line, run `gh actions-lock --relock` and `gh actions-lock --verify`.

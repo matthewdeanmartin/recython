@@ -3,23 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Recython | Convert Python to Cython with an LLM</title>
+    <title>Recython | A bot writes the Cython, ordinary code checks it</title>
     <meta
       name="description"
-      content="Plan a Python-to-Cython conversion, inspect prompt templates and compare classic .pyx and .pxd output with annotated Python source using Recython."
+      content="Recython asks a cheap language model to rewrite a Python module in Cython, then compiles, checks and times the result before believing it."
     />
     <link rel="canonical" href="https://matthewdeanmartin.github.io/recython/" />
     <link rel="icon" href="mark.svg" />
     <link rel="sitemap" type="application/xml" href="sitemap.xml" />
-    <meta property="og:title" content="Recython | Convert Python to Cython with an LLM" />
+    <meta property="og:title" content="Recython | A bot writes the Cython, ordinary code checks it" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://matthewdeanmartin.github.io/recython/" />
     <meta
       property="og:description"
-      content="Plan a Python-to-Cython conversion, inspect prompt templates and compare classic .pyx and .pxd output with annotated Python source using Recython."
+      content="Recython asks a cheap language model to rewrite a Python module in Cython, then compiles, checks and times the result before believing it."
     />
     <meta property="og:image" content="https://matthewdeanmartin.github.io/recython/preview.png" />
-    <meta property="og:image:alt" content="Recython | Convert Python to Cython with an LLM" />
+    <meta property="og:image:alt" content="Recython | A bot writes the Cython, ordinary code checks it" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
       {
@@ -27,7 +27,7 @@
         "@type": "SoftwareSourceCode",
         "name": "recython",
         "url": "https://matthewdeanmartin.github.io/recython/",
-        "description": "Plan a Python-to-Cython conversion, inspect prompt templates and compare classic .pyx and .pxd output with annotated Python source using Recython.",
+        "description": "Recython asks a cheap language model to rewrite a Python module in Cython, then compiles, checks and times the result before believing it.",
         "programmingLanguage": "Python",
         "codeRepository": "https://github.com/matthewdeanmartin/recython",
         "author": { "@type": "Person", "name": "Matthew Dean Martin" }
@@ -60,7 +60,7 @@
         >recython</strong
       >
       <nav aria-label="Project">
-        <a href="https://github.com/matthewdeanmartin/recython/tree/main/docs_todo">Roadmap</a
+        <a href="https://recython.readthedocs.io/en/latest/">Docs</a
         ><a href="https://github.com/matthewdeanmartin/recython">GitHub</a>
       </nav>
       <div hidden id="display">
@@ -129,71 +129,68 @@
     <main id="main">
       <section class="split">
         <div>
-          <small>Recython · Python 3.11+</small>
-          <h1>One module,<br /><em>two ways to Cython.</em></h1>
+          <small>Recython · Python 3.12+</small>
+          <h1>The bot proposes.<br /><em>Ordinary code decides.</em></h1>
           <p>
-            Use a language model to draft Cython source from Python. Keep the output in Python files or
-            split implementation and declarations into separate files.
+            Speed up a Python module with one repeatable command that costs pennies. A cheap language model
+            writes the Cython. Recython compiles it, compares its answers with the original's, times it and
+            sends failures back with the evidence.
           </p>
-          <a href="#plan">Preview a conversion ↓</a>
+          <a href="#try">Try it on an example ↓</a>
         </div>
         <figure>
-          <figcaption>Source tree · example</figcaption>
-          <code>regression.py</code>
-          <div><b>Classic</b><code>regression.pyx</code><code>regression.pxd</code></div>
+          <figcaption>Every rewrite must</figcaption>
+          <code>edit_distance.py</code>
           <div>
-            <b>Pure Python</b><code>regression.py</code>
-            <p>With Cython annotations</p>
+            <b>Keep its interface</b>
+            <p>Same names, parameters and defaults</p>
+          </div>
+          <div>
+            <b>Give the same answers</b>
+            <p>And raise the same errors on bad input</p>
+          </div>
+          <div>
+            <b>Beat plain Cython</b>
+            <p>Not just plain Python</p>
           </div>
         </figure>
       </section>
-      <section id="plan">
-        <h2>See which files will change</h2>
+      <section id="try">
+        <h2>Run it for about a cent</h2>
         <p>
-          Run this from a checkout. The bundled example contains two Python files. Excluding the package
-          initializer leaves one module to translate.
+          You need uv, a C compiler and an OpenRouter key. The budget is a hard limit: a request that might
+          cross it is never sent.
         </p>
-        <fieldset hidden>
-          <legend>Output style</legend>
-          <label><input type="radio" name="style" value="classic" checked /> Classic</label
-          ><label><input type="radio" name="style" value="pure" /> Pure Python</label>
-        </fieldset>
-        <pre><code>uv run recython plan examples/src_multiple_regression/multiple_regression tmp/classic --style classic --exclude __init__</code></pre>
-        <p role="status" id="output">
-          Planned files — tmp/classic/__main__.pyx and tmp/classic/__main__.pxd
+        <pre><code>git clone https://github.com/matthewdeanmartin/recython
+cd recython
+export OPENROUTER_API_KEY=...
+uv run recython optimize examples/edit_distance.py --budget 0.05</code></pre>
+        <p>
+          Our run ended 19.6 times faster than plain Python for $0.0065. Compiling the original unchanged gave 1.2
+          times. <a href="https://recython.readthedocs.io/en/latest/lessons/">See all five results</a>,
+          including the failures.
         </p>
-        <p>Planning leaves the source alone and makes no model call.</p>
-        <script>
-          const picker = document.querySelector("#plan fieldset");
-          const command = document.querySelector("#plan pre code");
-          const classic = command.textContent;
-          function selectFormat() {
-            const pure = picker.querySelector(":checked").value === "pure";
-            command.textContent = pure ? classic.replaceAll("classic", "pure") : classic;
-            document.getElementById("output").textContent = pure
-              ? "Planned file — tmp/pure/__main__.py"
-              : "Planned files — tmp/classic/__main__.pyx and tmp/classic/__main__.pxd";
-          }
-          picker.onchange = selectFormat;
-          picker.hidden = false;
-          selectFormat();
-        </script>
       </section>
       <section class="split">
         <div>
-          <h2>Inspect the instructions</h2>
+          <h2>Or do it yourself</h2>
           <p>
-            Review the prompt and check which code you can send to your provider. Configure credentials
-            before replacing <code>plan</code> with <code>convert</code>. Compile, test and benchmark the
-            generated code before relying on it.
+            Write your own version and put it through the same gates. This needs no key and costs nothing. It
+            lists the lines that still cost the most, which is a good way to learn Cython.
           </p>
         </div>
-        <pre><code>uv run recython prompts list
-uv run recython prompts show pure</code></pre>
+        <pre><code>uv run recython check examples/edit_distance.py mine.py</code></pre>
+      </section>
+      <section>
+        <h2>Built to be read</h2>
+        <p>
+          Recython is a small, complete example of a loop you can reuse: propose, verify, measure, repeat.
+          <a href="https://recython.readthedocs.io/en/latest/how-it-works/">See how it works</a>.
+        </p>
       </section>
     </main>
     <footer>
-      <a href="https://github.com/matthewdeanmartin/recython/tree/main/docs_todo">Project notes</a
+      <a href="https://recython.readthedocs.io/en/latest/">Documentation</a
       ><a href="https://github.com/matthewdeanmartin/recython">GitHub</a
       ><a href="sitemap.xml">Sitemap</a>
     </footer>

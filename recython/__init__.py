@@ -1,4 +1,6 @@
-__all__ = ["cythonize_classic_project", "pure_cythonize_project"]
+"""Recython: an LLM proposes Cython, ordinary code decides whether to believe it."""
 
-from recython.classic_style import cythonize_classic_project
-from recython.pure_style import pure_cythonize_project
+from importlib.metadata import version
+
+__version__ = version("recython")
+__all__ = ["__version__"]

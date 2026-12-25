@@ -1,1 +1,0 @@
-"""Fuzzy arithmetic example workload."""

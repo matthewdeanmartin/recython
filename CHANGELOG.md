@@ -6,17 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- **Breaking:** recython is a new program with the same name. A bot proposes a rewrite of one module; ordinary code compiles it, compares its behaviour with the original, times it, and reports the evidence back to the bot. Nothing from the previous command line, configuration or Python API carries over.
+- **Breaking:** Models are reached through OpenRouter with `OPENROUTER_API_KEY`. `OPENAI_API_KEY` is no longer read.
+- **Breaking:** Requires Python 3.12 or newer, for `sys.monitoring`, and a C compiler.
 
 ### Added
-- Added `recython.config`, `recython.engine`, `recython.jobs`, and `recython.prompts` to support pyproject-driven runs, centralized planning, prompt packs, and run artifacts.
-- Added `recython plan`, `recython prompts doctor`, and `recython config init` commands.
-- Added machine-readable run reporting plus manifest, prompt snapshot, and response snapshot artifacts under `.recython/runs/`.
-- Added validation helpers plus a `recython validate` command for Python and optional Cython output checks.
-- Added maintenance-mode baselines, source snapshots, generated-output snapshots, and a `recython maintain` command.
+- `recython optimize MODULE` runs the whole loop within a hard dollar limit and writes a report with the winning diff.
+- `recython check MODULE CANDIDATE` puts a hand-written rewrite through the same gates, with no bot and no cost.
+- A workload file next to each module defines what correct means (`cases`) and what fast means (`bench`).
+- Every result is compared with the unmodified module compiled by Cython, so the bot gets credit only for what it adds.
+- Five worked examples and a documentation site.
 
-### Changed
-- Changed `recython convert` to resolve defaults from `[tool.recython]` and run through the new orchestration layer.
-- Changed the classic and pure translation entrypoints to delegate through the shared engine instead of calling templates and providers directly.
-- Changed prompt handling so bundled profiles and custom prompt overrides are validated before execution.
-- Changed generation runs to support explicit retry counts and validation-driven repair attempts.
-- Changed maintenance runs to regenerate only files changed since a baseline manifest and to emit maintenance-focused reports.
+### Removed
+- **Breaking:** The `convert`, `maintain`, `plan`, `validate`, `prompts` and `config` commands, the `ais` script, `[tool.recython]` configuration and prompt profiles.
+- **Breaking:** Classic `.pyx` and `.pxd` output. Pure Python mode can be parsed, checked and run uncompiled, which the new workflow depends on.
+- The hand-made Cython benchmarks. Two of the three crashed the interpreter when given lists of unequal length.
