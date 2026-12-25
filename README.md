@@ -1,5 +1,7 @@
 # recython
 
+[Product page](https://matthewdeanmartin.github.io/recython/)
+
 **The bot proposes. Ordinary code decides.**
 
 Speeding up a Python module with Cython becomes a repeatable command that costs pennies.
