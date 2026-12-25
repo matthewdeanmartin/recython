@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recython | Convert Python to Cython with an LLM</title>
+    <meta
+      name="description"
+      content="Plan a Python-to-Cython conversion, inspect prompt templates and compare classic .pyx and .pxd output with annotated Python source using Recython."
+    />
+    <link rel="canonical" href="https://matthewdeanmartin.github.io/recython/" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="sitemap" type="application/xml" href="sitemap.xml" />
+    <meta property="og:title" content="Recython | Convert Python to Cython with an LLM" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://matthewdeanmartin.github.io/recython/" />
+    <meta
+      property="og:description"
+      content="Plan a Python-to-Cython conversion, inspect prompt templates and compare classic .pyx and .pxd output with annotated Python source using Recython."
+    />
+    <meta property="og:image" content="https://matthewdeanmartin.github.io/recython/preview.png" />
+    <meta property="og:image:alt" content="Recython | Convert Python to Cython with an LLM" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "recython",
+        "url": "https://matthewdeanmartin.github.io/recython/",
+        "description": "Plan a Python-to-Cython conversion, inspect prompt templates and compare classic .pyx and .pxd output with annotated Python source using Recython.",
+        "programmingLanguage": "Python",
+        "codeRepository": "https://github.com/matthewdeanmartin/recython",
+        "author": { "@type": "Person", "name": "Matthew Dean Martin" }
+      }
+    </script>
+    <link rel="stylesheet" href="homepage.css" />
+    <script>
+      const root = document.documentElement;
+      try {
+        for (const key of ["theme", "mode"])
+          root.dataset[key] = localStorage.getItem("recython:" + key) || "";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <strong
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 7L3 20l12 13M25 7l12 13-12 13M23 4l-6 32" /></svg
+        >recython</strong
+      >
+      <nav aria-label="Project">
+        <a href="https://github.com/matthewdeanmartin/recython/tree/main/docs_todo">Roadmap</a
+        ><a href="https://github.com/matthewdeanmartin/recython">GitHub</a>
+      </nav>
+      <div hidden id="display">
+        <label
+          >Theme
+          <select id="theme">
+            <option value="default">Ultramarine</option>
+            <option value="alt">Mulberry</option>
+          </select></label
+        >
+        <div role="radiogroup" aria-label="Color mode" class="modes">
+          <label title="Follow browser preference"
+            ><input type="radio" name="mode" value="auto" aria-label="Browser preference" /><span
+              ><svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path d="M3 4h18v13H3zM12 17v4m-5 0h10" /></svg
+              >Browser</span
+            ></label
+          ><label title="Use light colors"
+            ><input type="radio" name="mode" value="light" aria-label="Light" /><span
+              ><svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path
+                  d="M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+                /></svg
+              >Light</span
+            ></label
+          ><label title="Use dark colors"
+            ><input type="radio" name="mode" value="dark" aria-label="Dark" /><span
+              ><svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+              >
+                <path d="M21 14A9 9 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z" /></svg
+              >Dark</span
+            ></label
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="split">
+        <div>
+          <small>Recython · Python 3.11+</small>
+          <h1>One module,<br /><em>two ways to Cython.</em></h1>
+          <p>
+            Use a language model to draft Cython source from Python. Keep the output in Python files or
+            split implementation and declarations into separate files.
+          </p>
+          <a href="#plan">Preview a conversion ↓</a>
+        </div>
+        <figure>
+          <figcaption>Source tree · example</figcaption>
+          <code>regression.py</code>
+          <div><b>Classic</b><code>regression.pyx</code><code>regression.pxd</code></div>
+          <div>
+            <b>Pure Python</b><code>regression.py</code>
+            <p>With Cython annotations</p>
+          </div>
+        </figure>
+      </section>
+      <section id="plan">
+        <h2>See which files will change</h2>
+        <p>
+          Run this from a checkout. The bundled example contains two Python files. Excluding the package
+          initializer leaves one module to translate.
+        </p>
+        <fieldset hidden>
+          <legend>Output style</legend>
+          <label><input type="radio" name="style" value="classic" checked /> Classic</label
+          ><label><input type="radio" name="style" value="pure" /> Pure Python</label>
+        </fieldset>
+        <pre><code>uv run recython plan examples/src_multiple_regression/multiple_regression tmp/classic --style classic --exclude __init__</code></pre>
+        <p role="status" id="output">
+          Planned files — tmp/classic/__main__.pyx and tmp/classic/__main__.pxd
+        </p>
+        <p>Planning leaves the source alone and makes no model call.</p>
+        <script>
+          const picker = document.querySelector("#plan fieldset");
+          const command = document.querySelector("#plan pre code");
+          const classic = command.textContent;
+          function selectFormat() {
+            const pure = picker.querySelector(":checked").value === "pure";
+            command.textContent = pure ? classic.replaceAll("classic", "pure") : classic;
+            document.getElementById("output").textContent = pure
+              ? "Planned file — tmp/pure/__main__.py"
+              : "Planned files — tmp/classic/__main__.pyx and tmp/classic/__main__.pxd";
+          }
+          picker.onchange = selectFormat;
+          picker.hidden = false;
+          selectFormat();
+        </script>
+      </section>
+      <section class="split">
+        <div>
+          <h2>Inspect the instructions</h2>
+          <p>
+            Review the prompt and check which code you can send to your provider. Configure credentials
+            before replacing <code>plan</code> with <code>convert</code>. Compile, test and benchmark the
+            generated code before relying on it.
+          </p>
+        </div>
+        <pre><code>uv run recython prompts list
+uv run recython prompts show pure</code></pre>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/matthewdeanmartin/recython/tree/main/docs_todo">Project notes</a
+      ><a href="https://github.com/matthewdeanmartin/recython">GitHub</a
+      ><a href="sitemap.xml">Sitemap</a>
+    </footer>
+    <script>
+      for (const input of document.querySelectorAll("#display select, #display input")) {
+        const key = input.name || input.id;
+        if (key === "mode") input.checked = input.value === (root.dataset.mode || "auto");
+        else if (root.dataset[key]) input.value = root.dataset[key];
+        input.onchange = () => {
+          root.dataset[key] = input.value;
+          try {
+            localStorage.setItem("recython:" + key, input.value);
+          } catch {}
+        };
+      }
+      document.getElementById("display").hidden = false;
+    </script>
+  </body>
+</html>
